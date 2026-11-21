@@ -19,12 +19,12 @@ services:
   backend:
     build:
       context: ./it-repair-system-backend
-    image: 192.168.200.253:5000/it-repair-backend:2.0
+    image: 192.168.200.200:5000/it-repair-backend:1.0
     restart: unless-stopped
     environment:
       PORT: 3000
       NODE_ENV: production
-      CLIENT_ORIGIN: http://192.168.200.253:5173
+      CLIENT_ORIGIN: http://192.168.200.200:5173
       DB_HOST: db
       DB_PORT: 3306
       DB_USER: it_repair_app
@@ -32,8 +32,6 @@ services:
       DB_NAME: it_repair
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
       JWT_EXPIRES_IN: 8h
-    ports:
-      - "3000:3000"
     depends_on:
       db:
         condition: service_healthy
@@ -41,7 +39,7 @@ services:
   frontend:
     build:
       context: ./it-repair-system-frontend
-    image: 192.168.200.253:5000/it-repair-frontend:2.1
+    image: 192.168.200.200:5000/it-repair-frontend:1.0
     restart: unless-stopped
     ports:
       - "5173:5173"

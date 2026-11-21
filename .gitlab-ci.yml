@@ -47,13 +47,18 @@ build_images:
   image: alpine:3.22
   before_script:
     - apk add --no-cache openssh-client
-    - mkdir -p ~/.ssh
-    - chmod 700 ~/.ssh
-    - printf '%s' "$SSH_PRIVATE_KEY_B64" | base64 -d > ~/.ssh/id_ed25519
-    - chmod 600 ~/.ssh/id_ed25519
-    - cp "$SSH_KNOWN_HOSTS" ~/.ssh/known_hosts
-    - chmod 600 ~/.ssh/known_hosts
-    - scp compose.deploy.yml database/schema_and_seed.sql deploy@$TARGET_HOST:/opt/it-repair/
+    - mkdir -p "$HOME/.ssh"
+    - chmod 700 "$HOME/.ssh"
+    - printf '%s' "$SSH_PRIVATE_KEY_B64" | base64 -d > "$HOME/.ssh/id_ed25519"
+    - chmod 600 "$HOME/.ssh/id_ed25519"
+    - ssh-keygen -y -f "$HOME/.ssh/id_ed25519" > /dev/null
+    - cp "$SSH_KNOWN_HOSTS" "$HOME/.ssh/known_hosts"
+    - chmod 600 "$HOME/.ssh/known_hosts"
+    - scp compose.deploy.yml database/schema_and_seed.sql devs@$TARGET_HOST:/opt/it-repair/
+    - echo "Checking SSH key fingerprint"
+    - ssh-keygen -lf "$HOME/.ssh/id_ed25519"
+    - echo "Testing SSH connection"
+    - ssh -v -i "$HOME/.ssh/id_ed25519" -o IdentitiesOnly=yes devs@$TARGET_HOST "whoami"
 
 deploy_test:
   extends: .deploy_setup
@@ -64,10 +69,10 @@ deploy_test:
     TARGET_HOST: "192.168.200.201"
   script:
     - |
-      ssh "deploy@$TARGET_HOST" \
+      ssh "devs@$TARGET_HOST" \
         "cd /opt/it-repair &&
         BACKEND_TAG='$CI_COMMIT_SHA' FRONTEND_TAG='${CI_COMMIT_SHA}-test' docker compose --env-file .env -p it-repair-test -f compose.deploy.yml pull &&
-        BACKEND_TAG='$CI_COMMIT_SHA' FRONTEND_TAG='${CI_COMMIT_SHA}-test' docker compose --env-file .env -p it-repair-test -f compose.deploy.yml up -d --remove-orphans"
+        BACKEND_TAG='$CI_COMMIT_SHA' FRONTEND_TAG='${CI_COMMIT_SHA}-test' docker compose --env-file .env -p it-repair-test -f compose.deploy.yml up -d --remove-orphans" 
   rules:
     - if: '$CI_COMMIT_BRANCH == "develop"'
 
@@ -80,7 +85,7 @@ deploy_production:
     TARGET_HOST: "192.168.200.202"
   script:
     - |
-      ssh "deploy@$TARGET_HOST" \
+      ssh "devs@$TARGET_HOST" \
         "cd /opt/it-repair &&
         BACKEND_TAG='$CI_COMMIT_SHA' FRONTEND_TAG='${CI_COMMIT_SHA}-prod' docker compose --env-file .env -p it-repair-production -f compose.deploy.yml pull &&
         BACKEND_TAG='$CI_COMMIT_SHA' FRONTEND_TAG='${CI_COMMIT_SHA}-prod' docker compose --env-file .env -p it-repair-production -f compose.deploy.yml up -d --remove-orphans"
