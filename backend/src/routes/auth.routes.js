@@ -1,19 +1,17 @@
-const express = require("express");
-const router = express.Router();
 
-const auth = require("../controllers/auth.controller");
-const authMiddleware = require("../middleware/auth.middleware");
+const router = require("express").Router();
 
-// Register
-router.post("/register", auth.register);
+const auth = require("../middleware/auth");
+const asyncHandler = require("../utils/asyncHandler");
 
-// Login
-router.post("/login", auth.login);
+const authController = require("../controllers/auth.controller");
 
-// Refresh
-router.post("/refresh", authMiddleware, auth.refresh);
+// Public routes
+router.post("/register", asyncHandler(authController.register));
+router.post("/login", asyncHandler(authController.login));
 
-// Logout
-router.post("/logout", authMiddleware, auth.logout);
+// Protected routes
+router.post("/refresh", auth, asyncHandler(authController.refresh));
+router.post("/logout", auth, asyncHandler(authController.logout));
 
 module.exports = router;

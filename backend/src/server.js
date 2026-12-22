@@ -6,22 +6,27 @@ require("dotenv").config({
 
 const app = require("./app");
 const db = require("./config/db");
+const logger = require("./utils/logger");
 
 const PORT = process.env.PORT || 3000;
 
-async function startServer() {
+const startServer = async () => {
     try {
+        if (!process.env.JWT_SECRET) {
+            throw new Error("JWT_SECRET is required");
+        }
+
         await db.query("SELECT 1");
 
-        console.log("Database Connected!!!");
+        logger.info("Database Connected");
 
-        app.listen(PORT, "0.0.0.0", () => {
-            console.log(`Server running on port ${PORT}`);
+        app.listen(PORT, () => {
+            logger.info(`Server running on PORT ${PORT}`);
         });
     } catch (error) {
-        console.error("Server startup failed: ", error.message);
+        logger.error("Server Startup Fail", error);
         process.exit(1);
     }
-}
+};
 
 startServer();
