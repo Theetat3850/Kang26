@@ -3,7 +3,7 @@ const dotenv = require("dotenv");
 const path = require("path");
 
 dotenv.config({
-    path: path.resolve(__dirname, "../../.env")
+    path: path.resolve(__dirname, "../../../.env")
 });
 
 const db = mysql.createPool({
@@ -14,8 +14,7 @@ const db = mysql.createPool({
     database: process.env.DB_NAME,
 
     waitForConnections: true,
-    connectionLimit: 10,
-    queueLimit: 0
+    connectionLimit: 10
 });
 
 module.exports = db;
