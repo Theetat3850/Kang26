@@ -11,6 +11,8 @@ const logger = require("./utils/logger");
 const authRoutes = require("./routes/auth.routes");
 const userRoutes = require("./routes/user.routes");
 const equipmentRoutes = require("./routes/equipment.routes");
+const repairRoutes = require("./routes/repair.routes");
+const iotRoutes = require("./routes/iot.routes");
 
 const auth = require("./middleware/auth");
 
@@ -49,6 +51,8 @@ app.get("/api/health", (req, res) => {
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/equipment", equipmentRoutes);
+app.use("/api/repair", repairRoutes);
+app.use("/api/iot", iotRoutes);
 
 // Error Handler
 app.use(notFound);

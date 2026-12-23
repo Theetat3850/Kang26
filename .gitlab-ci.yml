@@ -82,4 +82,3 @@ deploy_production:
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
       when: manual
->>>>>>> ddd66a9c0b819ea9653643dbc9604fc76ff0cc1d

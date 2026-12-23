@@ -4,7 +4,7 @@ const logger = require("../utils/logger");
 // GET MY PROFILE
 exports.getMe = async (req, res) => {
     const [rows] = await db.execute(
-        `SELECT user_id, user_name, user_tel, user_email, user_pic, role FROM users WHERE user_id =?`,
+        `SELECT user_id, user_name, user_tel, user_email, user_pic, role FROM users WHERE user_id = ?`,
         [req.user.user_id]
     );
 
@@ -16,7 +16,7 @@ exports.getMe = async (req, res) => {
 };
 
 exports.updateMe = async (req, res) => {
-    const { user_tel, email } = req.body;
+    const { user_tel, user_email } = req.body;
 
     if (!/^\d{10}$/.test(user_tel || "")) {
         return res.status(400).json({ message: "Invalid phone number" });

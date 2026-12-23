@@ -1,7 +1,6 @@
 
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
-
 const db = require("../config/db");
 
 module.exports = async (req, res, next) => {

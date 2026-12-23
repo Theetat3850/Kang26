@@ -96,9 +96,9 @@ exports.register = async (req, res) => {
   try {
     await db.execute(
       `INSERT INTO users
-       (user_id, user_name, user_pass, user_tel, user_email)
-       VALUES (?, ?, ?, ?, ?)`,
-      [user_id, user_name, hashedPassword, user_tel, user_email]
+       (user_id, user_name, user_pass, user_tel, user_email, role)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [user_id, user_name, hashedPassword, user_tel, user_email, "user"]
     );
 
     logger.info("User registered", { user_id });

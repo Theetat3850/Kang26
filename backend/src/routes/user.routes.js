@@ -1,9 +1,10 @@
+const express = require("express");
+const router = express.Router();
 const auth = require("../middleware/auth");
 const role = require("../middleware/role");
 const asyncHandler = require("../utils/asyncHandler");
 
 const userController = require("../controllers/user.controller");
-const { router } = require("../app");
 
 // USER PROFILE
 router.get("/me", auth, asyncHandler(userController.getMe));
